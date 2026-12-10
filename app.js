@@ -1,22 +1,17 @@
-const grid=document.getElementById('products'), search=document.getElementById('search');
-const count=document.getElementById('count'), empty=document.getElementById('empty');
-let allProducts=[], wa='213773760420';
-document.getElementById('year').textContent=new Date().getFullYear();
+const $ = s => document.querySelector(s);
+let activeCategory = '';
+const money = n => new Intl.NumberFormat('fr-DZ').format(n) + ' دج';
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function render(){
- const q=search.value.trim().toLowerCase();
- const list=allProducts.filter(p=>(p.title+' '+p.description).toLowerCase().includes(q));
- count.textContent=`${list.length} منتج`;
- empty.hidden=list.length!==0;
- grid.innerHTML=list.map(p=>{
-  const message=encodeURIComponent(`السلام عليكم، أريد الاستفسار عن المنتج: ${p.title}${p.price?' - السعر: '+p.price+' دج':''}`);
-  return `<article class="card"><div class="photo">${p.image?`<img loading="lazy" src="${esc(p.image)}" alt="${esc(p.title)}">`:'<span class="no-photo">لا توجد صورة</span>'}</div><div class="details"><h3>${esc(p.title)}</h3><div class="desc">${esc(p.description||'')}</div><div class="price ${p.price?'':'missing'}">${p.price?esc(p.price)+' دج':'السعر عند الاستفسار'}</div><a class="order" href="https://wa.me/${wa}?text=${message}" target="_blank" rel="noopener">اطلب عبر واتساب</a></div></article>`;
- }).join('');
+async function load(){
+ const q=encodeURIComponent($('#search').value.trim());
+ const cat=encodeURIComponent(activeCategory);
+ const [pr,cr]=await Promise.all([fetch(`/api/products?q=${q}&category=${cat}`),fetch(`/api/channels?q=${q}&category=${cat}`)]);
+ const products=await pr.json(), channels=await cr.json();
+ $('#productCount').textContent=`${products.length} منتج`;
+ $('#channelCount').textContent=`${channels.length} قناة`;
+ $('#productList').innerHTML=products.length?products.map(p=>`<article class="product">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.title)}">`:`<div class="channel-icon">📦</div>`}<div class="product-body"><h3>${esc(p.title)}</h3><div class="desc">${esc(p.description||p.channelName||'منتج بالجملة')}</div><div class="price">${money(p.price)}</div><a class="card-link" href="${esc(p.productUrl||p.channelUrl||'#')}" target="_blank" rel="noopener">شاهد المنتج على تلغرام ↗</a></div></article>`).join(''):'<div class="empty">لا توجد منتجات مطابقة حالياً. ستظهر المنتجات بعد إضافة القنوات وربط البوت.</div>';
+ $('#channelList').innerHTML=channels.length?channels.map(c=>`<article class="channel"><div class="channel-icon">✈</div><div class="channel-body"><h3>${esc(c.name)}</h3><div class="desc">${esc(c.description||'قناة بيع بالجملة')} · ${esc(c.wilaya||'كل الجزائر')}</div><a class="card-link" href="${esc(c.url||'#')}" target="_blank" rel="noopener">زيارة القناة ↗</a></div></article>`).join(''):'<div class="empty">لم تتم إضافة قنوات بعد.</div>';
 }
-async function init(){
- try{
-  const [p,c]=await Promise.all([fetch('/api/products'),fetch('/api/config')]);
-  allProducts=await p.json(); const cfg=await c.json(); wa=cfg.whatsappNumber||wa; render();
- }catch(e){count.textContent='تعذر تحميل المنتجات';}
-}
-search.addEventListener('input',render);init();
+$('#searchForm').addEventListener('submit',e=>{e.preventDefault();load()});
+document.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{activeCategory=activeCategory===b.dataset.cat?'':b.dataset.cat;load();document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('selected',x===b&&!!activeCategory));}));
+load().catch(()=>{$('#productList').innerHTML='<div class="empty">تعذر تحميل البيانات. تأكد من تشغيل الخادم.</div>';});
