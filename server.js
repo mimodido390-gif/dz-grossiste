@@ -52,7 +52,14 @@ function telegram(method, body) {
     }); req.on('error',reject); req.write(JSON.stringify(body)); req.end();
   });
 }
-function send(chat_id,text,extra={}) { return telegram('sendMessage',{chat_id,text,parse_mode:'HTML'',...extra}); }
+function send(chat_id, text, extra = {}) {
+  return telegram('sendMessage', {
+    chat_id,
+    text,
+    parse_mode: 'HTML',
+    ...extra
+  });
+}
 function keyboard(rows){return {inline_keyboard:rows};}
 function isAdmin(id){return ADMIN_ID && String(id)===ADMIN_ID;}
 function money(n){return `${Number(n||0).toLocaleString('fr-FR')} دج`;}
