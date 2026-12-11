@@ -28,10 +28,6 @@ for (const [f, initial] of [
 ]) {
   if (!fs.existsSync(f)) {
     fs.writeFileSync(f, initial);
-  }
-}
-  }
-} if (!fs.existsSync(f)) fs.writeFileSync(f,initial);
 const read = f => { try { return JSON.parse(fs.readFileSync(f,'utf8')); } catch { return f===SESSIONS_FILE?{}:[]; } };
 const write = (f,v) => fs.writeFileSync(f,JSON.stringify(v,null,2));
 
@@ -43,7 +39,6 @@ const channels = () => read(CHANNELS_FILE);
 
 const saveChannels = v => write(CHANNELS_FILE, v);
 
-const saveProducts=v=>write(PRODUCTS_FILE,v), saveOrders=v=>write(ORDERS_FILE,v), saveSessions=v=>write(SESSIONS_FILE,v);
 function telegram(method, body) {
   if (!BOT_TOKEN) return Promise.reject(new Error('TELEGRAM_BOT_TOKEN غير مضبوط'));
   return new Promise((resolve,reject)=>{
