@@ -9,7 +9,7 @@ app.use(express.json({ limit: '15mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-const ADMIN_ID = String(process.env.ADMIN_ID || '');
+const ADMIN_ID = String(process.env.ADMIN_ID || '');const ADMIN_KEY = process.env.ADMIN_KEY || '';
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || '';
 const CHANNEL_USERNAME = (process.env.CHANNEL_USERNAME || 'eleulmashop213').replace('@','');
 const DATA_DIR = path.join(__dirname, 'data');
@@ -19,7 +19,17 @@ const CHANNELS_FILE = path.join(DATA_DIR, 'channels.json');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
 fs.mkdirSync(DATA_DIR, {recursive:true}); fs.mkdirSync(IMAGE_DIR,{recursive:true});
-for for (const [f, initial] of [
+
+for (const [f, initial] of [
+  [PRODUCTS_FILE, '[]'],
+  [ORDERS_FILE, '[]'],
+  [SESSIONS_FILE, '{}'],
+  [CHANNELS_FILE, '[]']
+]) {
+  if (!fs.existsSync(f)) {
+    fs.writeFileSync(f, initial);
+  }
+}
   [PRODUCTS_FILE, '[]'],
   [ORDERS_FILE, '[]'],
   [SESSIONS_FILE, '{}'],
@@ -31,7 +41,17 @@ for for (const [f, initial] of [
 } if (!fs.existsSync(f)) fs.writeFileSync(f,initial);
 const read = f => { try { return JSON.parse(fs.readFileSync(f,'utf8')); } catch { return f===SESSIONS_FILE?{}:[]; } };
 const write = (f,v) => fs.writeFileSync(f,JSON.stringify(v,null,2));
-const products=()=>read(PRODUCTS_FILE), orders=()=>read(ORDERS_FILE), sessions=()=>read(SESSIONS_FILE);
+
+const products = () => read(PRODUCTS_FILE);
+const orders = () => read(ORDERS_FILE);
+const sessions = () => read(SESSIONS_FILE);
+const channels = () => read(CHANNELS_FILE);
+
+const saveProducts = v => write(PRODUCTS_FILE, v);
+const saveOrders = v => write(ORDERS_FILE, v);
+const saveSessions = v => write(SESSIONS_FILE, v);
+const saveChannels = v => write(CHANNELS_FILE, v);
+
 const saveProducts=v=>write(PRODUCTS_FILE,v), saveOrders=v=>write(ORDERS_FILE,v), saveSessions=v=>write(SESSIONS_FILE,v);
 function telegram(method, body) {
   if (!BOT_TOKEN) return Promise.reject(new Error('TELEGRAM_BOT_TOKEN غير مضبوط'));
@@ -41,7 +61,7 @@ function telegram(method, body) {
     }); req.on('error',reject); req.write(JSON.stringify(body)); req.end();
   });
 }
-function send(chat_id,text,extra={}) { return telegram('sendMessage',{chat_id,text,parse_de:'HTML',...extra}); }
+function send(chat_id,text,extra={}) { return telegram('sendMessage',{chat_id,text,parse_mode:'HTML'',...extra}); }
 function keyboard(rows){return {inline_keyboard:rows};}
 function isAdmin(id){return ADMIN_ID && String(id)===ADMIN_ID;}
 function money(n){return `${Number(n||0).toLocaleString('fr-FR')} دج`;}
@@ -77,7 +97,8 @@ function parsePost(post) {
   };
 }
 
- const caption=(post.caption||'').trim(), lines=caption.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+return {title,price,description:lines.slice(1).join('\n')||caption,photoFileId:photo,telegramMessageId:post.message_id};
+}, lines=caption.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const title=lines[0]||'منتج جديد';
  const priceMatch=caption.match(/(?:السعر\s*[:：]?\s*)?([\d][\d\s.,]*)\s*(?:دج|د\.ج|DA|دنانير)/i);
  const price=priceMatch?Number(priceMatch[1].replace(/[\s,.]/g,'')):0;
