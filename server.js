@@ -30,13 +30,6 @@ for (const [f, initial] of [
     fs.writeFileSync(f, initial);
   }
 }
-  [PRODUCTS_FILE, '[]'],
-  [ORDERS_FILE, '[]'],
-  [SESSIONS_FILE, '{}'],
-  [CHANNELS_FILE, '[]']
-]) {
-  if (!fs.existsSync(f)) {
-    fs.writeFileSync(f, initial);
   }
 } if (!fs.existsSync(f)) fs.writeFileSync(f,initial);
 const read = f => { try { return JSON.parse(fs.readFileSync(f,'utf8')); } catch { return f===SESSIONS_FILE?{}:[]; } };
@@ -47,9 +40,7 @@ const orders = () => read(ORDERS_FILE);
 const sessions = () => read(SESSIONS_FILE);
 const channels = () => read(CHANNELS_FILE);
 
-const saveProducts = v => write(PRODUCTS_FILE, v);
-const saveOrders = v => write(ORDERS_FILE, v);
-const saveSessions = v => write(SESSIONS_FILE, v);
+
 const saveChannels = v => write(CHANNELS_FILE, v);
 
 const saveProducts=v=>write(PRODUCTS_FILE,v), saveOrders=v=>write(ORDERS_FILE,v), saveSessions=v=>write(SESSIONS_FILE,v);
@@ -97,15 +88,7 @@ function parsePost(post) {
   };
 }
 
-return {title,price,description:lines.slice(1).join('\n')||caption,photoFileId:photo,telegramMessageId:post.message_id};
-}, lines=caption.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const title=lines[0]||'منتج جديد';
- const priceMatch=caption.match(/(?:السعر\s*[:：]?\s*)?([\d][\d\s.,]*)\s*(?:دج|د\.ج|DA|دنانير)/i);
- const price=priceMatch?Number(priceMatch[1].replace(/[\s,.]/g,'')):0;
- const photo=post.photo?.length?post.photo[post.photo.length-1].file_id:null;
- return {title,price,description:lines.slice(1).join('\n')||caption,photoFileId:photo,telegramMessageId:post.message_id};
-}
-async function saveTelegramPhoto(fileId,id){
+
  const info=await telegram('getFile',{file_id:fileId}); const url=`https://api.telegram.org/file/bot${BOT_TOKEN}/${info.file_path}`; const target=path.join(IMAGE_DIR,`${id}.jpg`);
  await new Promise((resolve,reject)=>https.get(url,r=>{if(r.statusCode!==200)return reject(new Error('image download failed'));const out=fs.createWriteStream(target);r.pipe(out);out.on('finish',()=>out.close(resolve));}).on('error',reject));
  return `/images/${id}.jpg`;
