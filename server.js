@@ -28,6 +28,10 @@ for (const [f, initial] of [
 ]) {
   if (!fs.existsSync(f)) {
     fs.writeFileSync(f, initial);
+  }
+}
+  if (!fs.existsSync(f)) {
+    fs.writeFileSync(f, initial);
 const read = f => { try { return JSON.parse(fs.readFileSync(f,'utf8')); } catch { return f===SESSIONS_FILE?{}:[]; } };
 const write = (f,v) => fs.writeFileSync(f,JSON.stringify(v,null,2));
 
