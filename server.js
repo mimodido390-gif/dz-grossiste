@@ -15,6 +15,7 @@ const CHANNEL_USERNAME = (process.env.CHANNEL_USERNAME || 'eleulmashop213').repl
 const DATA_DIR = path.join(__dirname, 'data');
 const IMAGE_DIR = path.join(__dirname, 'public', 'images');
 const PRODUCTS_FILE = path.join(DATA_DIR, 'products.json');
+const CHANNELS_FILE = path.join(DATA_DIR, 'channels.json');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
 fs.mkdirSync(DATA_DIR, {recursive:true}); fs.mkdirSync(IMAGE_DIR,{recursive:true});
