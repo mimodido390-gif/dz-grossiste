@@ -35,7 +35,38 @@ function send(chat_id,text,extra={}) { return telegram('sendMessage',{chat_id,te
 function keyboard(rows){return {inline_keyboard:rows};}
 function isAdmin(id){return ADMIN_ID && String(id)===ADMIN_ID;}
 function money(n){return `${Number(n||0).toLocaleString('fr-FR')} دج`;}
-function parsePost(post){
+
+function parsePost(post) {
+  const body = (post.caption || post.text || '').trim();
+
+  const lines = body
+    .split(/\r?\n/)
+    .map(x => x.trim())
+    .filter(Boolean);
+
+  const title = lines[0] || 'منتج جديد';
+
+  const priceMatch = body.match(
+    /(?:السعر\s*[:：]?\s*)?([\d][\d\s.,]*)\s*(?:دج|د\.ج|DA|دنانير)/i
+  );
+
+  const price = priceMatch
+    ? Number(priceMatch[1].replace(/[\s,.]/g, ''))
+    : 0;
+
+  const photo = post.photo?.length
+    ? post.photo[post.photo.length - 1].file_id
+    : null;
+
+  return {
+    title,
+    price,
+    description: lines.slice(1).join('\n') || body,
+    photoFileId: photo,
+    telegramMessageId: post.message_id
+  };
+}
+
  const caption=(post.caption||'').trim(), lines=caption.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const title=lines[0]||'منتج جديد';
  const priceMatch=caption.match(/(?:السعر\s*[:：]?\s*)?([\d][\d\s.,]*)\s*(?:دج|د\.ج|DA|دنانير)/i);
